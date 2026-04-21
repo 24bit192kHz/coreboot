@@ -37,6 +37,7 @@ enum {
 	AMDFW_OPT_OUTPUT_MANIFEST,
 
 	AMDFW_OPT_INSTANCE,
+	AMDFW_OPT_SUBPROG,
 	AMDFW_OPT_APCB,
 	AMDFW_OPT_APOBBASE,
 	AMDFW_OPT_BIOSBIN,
@@ -114,6 +115,7 @@ static struct option long_options[] = {
 	{"output-manifest",  required_argument, 0, AMDFW_OPT_OUTPUT_MANIFEST },
 	/* BIOS Directory Table items */
 	{"instance",         required_argument, 0, AMDFW_OPT_INSTANCE },
+	{"sub",              required_argument, 0, AMDFW_OPT_SUBPROG },
 	{"apcb",             required_argument, 0, AMDFW_OPT_APCB },
 	{"apob-base",        required_argument, 0, AMDFW_OPT_APOBBASE },
 	{"bios-bin",         required_argument, 0, AMDFW_OPT_BIOSBIN },
@@ -194,6 +196,8 @@ static void usage(void)
 	printf("--espi1-config1                 eSPI1 bus configuration 2nd byte\n");
 	printf("\nBIOS options:\n");
 	printf("--instance <number>             Sets instance field for the next BIOS\n");
+	printf("                                firmware\n");
+	printf("--sub <number>                  Sets subprogram field for the next BIOS\n");
 	printf("                                firmware\n");
 	printf("--apcb <FILE>                   Add AGESA PSP customization block\n");
 	printf("--apob-base <HEX_VAL>           Destination for AGESA PSP output block\n");
@@ -328,8 +332,8 @@ static void register_bdt_data(enum amd_bios_type type, int sub, int ins, char na
 
 	for (i = 0; amd_bios_table[i].type != AMD_BIOS_INVALID; i++) {
 		if (amd_bios_table[i].type == type
-		    && amd_bios_table[i].inst == ins
-		    && amd_bios_table[i].subpr == sub) {
+		    && amd_bios_table[i].inst == ins) {
+			amd_bios_table[i].subpr = sub;
 			amd_bios_table[i].filename = strdup(name);
 			return;
 		}
@@ -433,6 +437,9 @@ int amdfwtool_getopt(int argc, char *argv[], amd_cb_config *cb_config)
 			break;
 		case AMDFW_OPT_INSTANCE:
 			instance = strtoul(optarg, &tmp, 16);
+			break;
+		case AMDFW_OPT_SUBPROG:
+			sub = strtoul(optarg, &tmp, 16);
 			break;
 		case AMDFW_OPT_LOAD_MP2FW:
 			cb_config->load_mp2_fw = true;
