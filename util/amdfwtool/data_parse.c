@@ -120,6 +120,8 @@ static const struct psp_fw_name_entry psp_fw_name_table[] = {
 	{ "PSP_MP5FW_SUB1_FILE",		AMD_FW_PSP_MP5,			1, 0 },
 	{ "PSP_MP5FW_SUB2_FILE",		AMD_FW_PSP_MP5,			2, 0 },
 	{ "PSP_DXIOFW_FILE",			AMD_FW_PSP_DXIO,			0, 0 },
+	{ "PSP_DXIOFW_PUBKEY",			AMD_FW_PSP_DXIO_PUBKEY,		0, 0 },
+	{ "PMU_PUBKEY",				AMD_FW_PSP_PMU_PUBKEY,		0, 0 },
 	{ "PSP_MPIOFW_FILE",			AMD_FW_PSP_MPIO,			0, 0 },
 	{ "PSP_RIB_FILE_SUB0",			AMD_FW_PSP_RIB,			0, 0 },
 	{ "PSP_RIB_FILE_SUB1",			AMD_FW_PSP_RIB,			1, 0 },
