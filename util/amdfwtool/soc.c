@@ -495,6 +495,18 @@ static const struct platform_info platform_table[] = {
 		.psp_ids = {0xbc0e0200, 0xbc0e0b00, 0xbc0e1000},
 		.psb_reserved_size = 0x200,
 	},
+	[PLATFORM_VERMEER] = {
+		.name = "Vermeer",
+		.needs_ish = false,
+		.is_multi_level = true,
+		.has_apob_nv_quirk = false,
+		.is_initial_alignment_required = true,
+		.is_second_gen = true,
+		.has_dir_header_v1 = false,
+		.num_psp_ids = 1,
+		.psp_ids = {0xBC0B0500},
+		.psb_reserved_size = 0x200,
+	},
 };
 
 /**

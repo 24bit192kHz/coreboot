@@ -1611,6 +1611,7 @@ static int integrate_efs_table(context *ctx, amd_cb_config *cb_config)
 	case PLATFORM_RENOIR:
 	case PLATFORM_LUCIENNE:
 	case PLATFORM_CEZANNE:
+	case PLATFORM_VERMEER:
 	case PLATFORM_MENDOCINO:
 	case PLATFORM_PHOENIX:
 	case PLATFORM_STRIX:
