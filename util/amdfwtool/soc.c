@@ -56,6 +56,8 @@ static amd_fw_entry default_amd_psp_fw_table[] = {
 	{ .type = AMD_FW_PSP_S0I3_DRIVER, .level = PSP_LVL2 | PSP_LVL2_AB },
 	{ .type = AMD_FW_PSP_ABL0, .level = PSP_BOTH | PSP_LVL2_AB,
 		.generate_manifest = true },
+	{ .type = AMD_FW_PSP_ABL0, .subprog = 1, .level = PSP_BOTH | PSP_LVL2_AB,
+		.generate_manifest = true },
 	{ .type = AMD_FW_PSP_ABL1, .level = PSP_BOTH | PSP_LVL2_AB },
 	{ .type = AMD_FW_PSP_ABL2, .level = PSP_BOTH | PSP_LVL2_AB },
 	{ .type = AMD_FW_PSP_ABL3, .level = PSP_BOTH | PSP_LVL2_AB },

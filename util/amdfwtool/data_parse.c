@@ -48,6 +48,7 @@ static const struct psp_fw_name_entry psp_fw_name_table[] = {
 	{ "PSP_SEC_DBG_KEY_FILE",		AMD_FW_PSP_SECURED_DEBUG,	0, 0 },
 	{ "PSP_SEC_DEBUG_FILE",			AMD_FW_PSP_DEBUG_UNLOCK,		0, 0 },
 	{ "PSP_ABL0_FILE",			AMD_FW_PSP_ABL0,			0, 0 },
+	{ "PSP_ABL0_SUB1_FILE",			AMD_FW_PSP_ABL0,			1, 0 },
 	{ "PSP_ABL1_FILE",			AMD_FW_PSP_ABL1,			0, 0 },
 	{ "PSP_ABL2_FILE",			AMD_FW_PSP_ABL2,			0, 0 },
 	{ "PSP_ABL3_FILE",			AMD_FW_PSP_ABL3,			0, 0 },
