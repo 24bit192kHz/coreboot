@@ -3,6 +3,7 @@
 #ifndef AMD_BLOCK_ROOT_COMPLEX_H
 #define AMD_BLOCK_ROOT_COMPLEX_H
 
+#include <console/console.h>
 #include <device/device.h>
 #include <device/pci_type.h>
 #include <types.h>
@@ -36,6 +37,17 @@ struct non_pci_mmio_reg {
 	uint64_t size;
 	unsigned long res_idx; /* Use NON_PCI_RES_IDX_AUTO or a specific resource index */
 };
+
+/* An unavailable IOHC register can read as all ones, including the enable bit. */
+static inline bool iohc_mmio_enabled(uint32_t addr, uint64_t value)
+{
+	if (value == UINT64_MAX) {
+		printk(BIOS_WARNING, "IOHC MMIO register at SMN %#x is unavailable.\n", addr);
+		return false;
+	}
+
+	return value & IOHC_MMIO_EN;
+}
 
 void read_non_pci_resources(struct device *domain, unsigned long *idx);
 

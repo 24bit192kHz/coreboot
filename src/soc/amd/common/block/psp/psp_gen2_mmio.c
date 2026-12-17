@@ -48,10 +48,11 @@ static uintptr_t get_psp_mmio_base(void)
 		/* Both ramstage and SMM use the PSP mailbox on the primary socket. */
 		if (!iohc[i].misc_smn_base || iohc[i].socket != 0)
 			continue;
-		uint64_t reg64 = smn_read64_at(iohc[i].smn_dev,
-					     iohc[i].misc_smn_base | IOHC_MISC_PSP_MMIO_REG);
 
-		if (!(reg64 & IOHC_MMIO_EN))
+		const uint32_t addr = iohc[i].misc_smn_base | IOHC_MISC_PSP_MMIO_REG;
+		uint64_t reg64 = smn_read64_at(iohc[i].smn_dev, addr);
+
+		if (!iohc_mmio_enabled(addr, reg64))
 			continue;
 
 		const uint64_t base = reg64 & psp_mmio_mask;
@@ -69,9 +70,7 @@ static uintptr_t get_psp_mmio_base(void)
 			reg64 |= PSP_MMIO_LOCK;
 			/* Since the lock bit lives in the lower one of the two 32 bit SMN
 			   registers, we only need to write that one to lock it */
-			smn_write32_at(iohc[i].smn_dev,
-				       iohc[i].misc_smn_base | IOHC_MISC_PSP_MMIO_REG,
-				       reg64 & 0xffffffff);
+			smn_write32_at(iohc[i].smn_dev, addr, reg64 & 0xffffffff);
 		}
 
 		psp_mmio_base = base;
