@@ -575,8 +575,9 @@
 #define  PCI_REBAR_CTRL_NBARS_MASK	 0xe0
 #define  PCI_REBAR_CTRL_NBARS_SHIFT	 5
 #define  PCI_REBAR_CTRL_IDX_MASK	 0x07
-#define  PCI_REBAR_CTRL_SIZE_MASK	 0xffff0000
-#define  PCI_REBAR_CTRL_SIZE_SHIFT	 16
+#define  PCI_REBAR_CTRL_BAR_SIZE_MASK	 0x3f00		/* Size to use */
+#define  PCI_REBAR_CTRL_BAR_SIZE_SHIFT	 8
+#define  PCI_REBAR_CTRL_SIZE_MASK	 0xffff0000	/* Supported sizes from 256 TiB */
 
 /* Root Complex Event Collector Endpoint Association */
 #define PCI_RCECEA_BITMAP 4
