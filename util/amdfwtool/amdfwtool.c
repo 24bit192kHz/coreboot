@@ -1113,6 +1113,13 @@ static struct psp_directory_table *integrate_psp_firmwares(context *ctx,
 				pspdir->entries[count].addr = RUN_CURRENT(*ctx);
 				pspdir->entries[count].address_mode =
 							SET_ADDR_MODE_BY_TABLE(pspdir);
+
+				/* Save as offset in flash to access the binary from EFS */
+				if (fw_table[i].type == AMD_FW_PSP_PROM21 && fw_table[i].inst == 0)
+					ctx->amd_romsig_ptr->promontory_fw_ptr =
+						RUN_OFFSET_MODE(*ctx, ctx->current,
+								AMD_ADDR_REL_BIOS);
+
 				adjust_current_pointer(ctx, bytes, BLOB_ALIGNMENT);
 			}
 

@@ -149,6 +149,8 @@ static const struct psp_fw_name_entry psp_fw_name_table[] = {
 	{ "CPU_S3_IMAGE_INS4",			AMD_FW_PSP_S3IMG,		0, 4 },
 	{ "CPU_S3_IMAGE_INS5",			AMD_FW_PSP_S3IMG,		0, 5 },
 	{ "CPU_S3_IMAGE_INS6",			AMD_FW_PSP_S3IMG,		0, 6 },
+	{ "PROM21_FW_FILE",			AMD_FW_PSP_PROM21,		0, 0 },
+	{ "PROM21_FW_INS1_FILE",		AMD_FW_PSP_PROM21,		0, 1 },
 	{ NULL,					AMD_FW_PSP_INVALID,			0, 0 },
 };
 
