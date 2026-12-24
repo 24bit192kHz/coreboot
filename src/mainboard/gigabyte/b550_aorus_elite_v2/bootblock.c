@@ -15,7 +15,7 @@ void bootblock_mainboard_init(void)
 	if (!CONFIG(B550_DUAL))
 		return;
 
-	print_previous_post_codes();
+	start_new_record();
 	hang_guard_start();
 	start_watch_answer();
 }

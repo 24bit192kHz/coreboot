@@ -24,7 +24,7 @@ enum milestone {
 
 uint8_t cmos_bank1_read(uint8_t idx);
 void cmos_bank1_write(uint8_t idx, uint8_t value);
-void print_previous_post_codes(void);
+void start_new_record(void);
 void set_milestone(enum milestone milestone);
 void count_unlogged_line(void);
 void hang_guard_start(void);

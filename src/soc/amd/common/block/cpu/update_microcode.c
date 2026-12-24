@@ -7,6 +7,7 @@
 #include <cpu/amd/microcode.h>
 #include <cpu/amd/msr.h>
 #include <cpu/cpu.h>
+#include <cpu/x86/lapic.h>
 #include <cpu/x86/msr.h>
 #include <stdio.h>
 #include <timestamp.h>
@@ -65,6 +66,10 @@ void amd_apply_microcode_patch(void)
 		printk(BIOS_ERR, "%s: NULL pointer to microcode\n", __func__);
 		return;
 	}
+
+	/* The threads of a core share the microcode. The vendor BIOS loads it on the first one. */
+	if (initial_lapicid() % get_threads_per_core())
+		return;
 
 	if (!amd_microcode_update_needed(ucode))
 		return;

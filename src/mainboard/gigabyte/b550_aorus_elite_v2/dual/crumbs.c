@@ -40,12 +40,6 @@
 #define CODES			0xf4
 #define  NUM_CODES		12
 
-#define POSTCODE_FIRST_C	0xb1
-
-static uint8_t previous_codes[NUM_CODES];
-static uint8_t previous_milestones[3];
-static bool have_previous_codes, have_previous_milestones;
-
 /* Port 0x72 takes the full index, port 0x70 reaches bank 0 only. */
 uint8_t cmos_bank1_read(uint8_t idx)
 {
@@ -80,37 +74,32 @@ void count_unlogged_line(void)
 		write_unlogged_lines(++lines);
 }
 
-void print_previous_post_codes(void)
-{
-	if (have_previous_milestones)
-		printk(BIOS_INFO, "Previous boot: progress %02x, found %02x, %u CPU threads\n",
-		       previous_milestones[0], previous_milestones[1], previous_milestones[2]);
-	if (!have_previous_codes)
-		return;
-	printk(BIOS_INFO, "Previous POST codes (oldest first):");
-	for (size_t i = 0; i < NUM_CODES; i++)
-		printk(BIOS_INFO, " %02x", previous_codes[i]);
-	printk(BIOS_INFO, "\n");
-}
-
-static void start_new_record(void)
+/* Print the record of the last start and begin a new one. */
+void start_new_record(void)
 {
 	const uint8_t next = cmos_bank1_read(CODES_NEXT);
 
-	have_previous_codes = cmos_bank1_read(CODES_MAGIC) == CODES_VALID && next < NUM_CODES;
-	have_previous_milestones = cmos_bank1_read(MILESTONES_MAGIC) == MILESTONES_VALID;
+	if (cmos_bank1_read(MILESTONES_MAGIC) == MILESTONES_VALID)
+		printk(BIOS_INFO, "Previous boot: progress %02x, found %02x, %u CPU threads\n",
+		       cmos_bank1_read(MILESTONES), cmos_bank1_read(MILESTONES + 1),
+		       cmos_bank1_read(THREADS));
 
-	for (size_t i = 0; i < NUM_CODES; i++)
-		previous_codes[i] = cmos_bank1_read(CODES + (next + i) % NUM_CODES);
+	if (cmos_bank1_read(CODES_MAGIC) == CODES_VALID && next < NUM_CODES) {
+		printk(BIOS_INFO, "Previous POST codes (oldest first):");
+		for (size_t i = 0; i < NUM_CODES; i++)
+			printk(BIOS_INFO, " %02x",
+			       cmos_bank1_read(CODES + (next + i) % NUM_CODES));
+		printk(BIOS_INFO, "\n");
+	}
+
 	for (size_t i = 0; i < NUM_CODES; i++)
 		cmos_bank1_write(CODES + i, 0);
 	cmos_bank1_write(CODES_NEXT, 0);
 	cmos_bank1_write(CODES_MAGIC, CODES_VALID);
 
-	for (size_t i = 0; i < ARRAY_SIZE(previous_milestones); i++) {
-		previous_milestones[i] = cmos_bank1_read(MILESTONES + i);
-		cmos_bank1_write(MILESTONES + i, 0);
-	}
+	cmos_bank1_write(MILESTONES, BIT(MS_BOOTBLOCK));
+	cmos_bank1_write(MILESTONES + 1, 0);
+	cmos_bank1_write(THREADS, 0);
 	write_unlogged_lines(0);
 	cmos_bank1_write(MILESTONES_MAGIC, MILESTONES_VALID);
 }
@@ -122,11 +111,8 @@ void mainboard_post(uint8_t value)
 	if (ENV_SMM)
 		return;
 
-	if (ENV_BOOTBLOCK && value == POSTCODE_FIRST_C)
-		start_new_record();
-	if (!stage_marked)
-		set_milestone(ENV_RAMSTAGE ? MS_RAMSTAGE :
-			      ENV_BOOTBLOCK ? MS_BOOTBLOCK : MS_ROMSTAGE);
+	if (!stage_marked && !ENV_BOOTBLOCK)
+		set_milestone(ENV_RAMSTAGE ? MS_RAMSTAGE : MS_ROMSTAGE);
 	stage_marked = true;
 
 	const uint8_t next = cmos_bank1_read(CODES_NEXT) % NUM_CODES;
