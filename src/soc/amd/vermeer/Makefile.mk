@@ -2,13 +2,28 @@
 
 ifeq ($(CONFIG_SOC_AMD_VERMEER),y)
 
-ramstage-y += apob.c
-ramstage-y += chip.c
-ramstage-y += memmap.c
-ramstage-y += pci_windows.c
-ramstage-y += root_complex.c
-smm-y += root_complex.c
+# Beware that all-y also adds the compilation unit to verstage on PSP
+all-y		+= aoac.c
+all-y		+= i2c.c
+
+# all_x86-y adds the compilation unit to all stages that run on the x86 cores
+all_x86-y	+= ../picasso/gpio.c
+all_x86-y	+= ../picasso/uart.c
+
+bootblock-y	+= ../picasso/early_fch.c
+
+romstage-y	+= romstage.c
+
+ramstage-y	+= apob.c
+ramstage-y	+= chip.c
+ramstage-y	+= memmap.c
+ramstage-y	+= pci_windows.c
+ramstage-y	+= root_complex.c
+
+smm-y		+= root_complex.c
 
 CPPFLAGS_common += -I$(src)/soc/amd/vermeer/include
+# The FCH and the pins are the same as on Picasso.
+CPPFLAGS_common += -I$(src)/soc/amd/picasso/include
 
 endif
