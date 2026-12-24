@@ -10,6 +10,8 @@ chip soc/amd/vermeer
 
 	register "above_4g_mmio" = "true"
 
+	register "usb2_port_count" = "4"
+
 	device domain 0 on
 		subsystemid 0x1458 0x5001 inherit
 		device ref iommu on end
@@ -17,6 +19,9 @@ chip soc/amd/vermeer
 		device ref gpp_bridge_1_2 on end	# B550
 		device ref gpp_bridge_3_1 on end	# PCIEX16
 		device ref internal_bridge_8_1 on
+			device ref xhci on
+				subsystemid 0x1458 0x5007
+			end
 		end
 		# The board has no SATA ports of the CPU.
 		device ref internal_bridge_8_2 off end

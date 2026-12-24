@@ -25,6 +25,9 @@ struct soc_amd_vermeer_config {
 	uint16_t cpu_full_scale_a;
 	uint16_t soc_full_scale_a;
 
+	/* Number of USB 2.0 ports of the CPU that the board uses. 0: all six */
+	uint8_t usb2_port_count;
+
 	/* Bit mask of the I2C buses to reset by toggling SCL, see soc/i2c.h */
 	uint8_t i2c_scl_reset;
 	struct dw_i2c_bus_config i2c[I2C_CTRLR_COUNT];

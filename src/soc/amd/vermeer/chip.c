@@ -4,10 +4,12 @@
 #include <amdblocks/acpi.h>
 #include <amdblocks/data_fabric.h>
 #include <amdblocks/root_complex.h>
+#include <amdblocks/smu.h>
 #include <console/console.h>
 #include <cpu/amd/mtrr.h>
 #include <device/device.h>
 #include <device/pci.h>
+#include <device/pci_ops.h>
 #include <soc/dxio.h>
 #include <soc/nbio.h>
 #include <soc/pci_windows.h>
@@ -15,6 +17,14 @@
 #include <static.h>
 #include <types.h>
 #include "chip.h"
+
+#define SUBSYSTEM_ID_W		0x4c
+
+/* Arguments of SMC_MSG_USB_CONFIG: a register (SMN), a mask, a value and what it belongs to */
+#define USB_PORT_COUNT		0x16d80130
+#define  USB2_PORT_COUNT_MASK	0xf
+#define USB_CONFIG_CONTROLLER	0x01000001
+#define USB_CONFIG_DONE		0xc0000001
 
 static const char *soc_acpi_name(const struct device *dev)
 {
@@ -40,6 +50,21 @@ struct device_operations vermeer_root_complex_operations = {
 	.enable_resources	= pci_dev_enable_resources,
 };
 
+static void init_usb(const struct soc_amd_vermeer_config *config)
+{
+	struct smu_payload ports = { .msg = {
+		USB_PORT_COUNT, USB2_PORT_COUNT_MASK, config->usb2_port_count, USB_CONFIG_CONTROLLER
+	} };
+	struct smu_payload done = { .msg = { 0, 0, 0, USB_CONFIG_DONE } };
+	struct smu_payload none = { 0 };
+
+	if ((config->usb2_port_count &&
+	     send_smu_message(SMC_MSG_USB_CONFIG, &ports) != CB_SUCCESS) ||
+	    send_smu_message(SMC_MSG_USB_CONFIG, &done) != CB_SUCCESS ||
+	    send_smu_message(SMC_MSG_USB_INIT, &none) != CB_SUCCESS)
+		printk(BIOS_ERR, "The SMU didn't set up the USB controller\n");
+}
+
 static void soc_init(void *chip_info)
 {
 	const struct soc_amd_vermeer_config *config = chip_info;
@@ -54,11 +79,21 @@ static void soc_init(void *chip_info)
 
 	vermeer_nbio_init();
 	vermeer_train_pcie_links();
+	init_usb(config);
 	fch_init(chip_info);
+}
+
+/* The usual subsystem ID register of the internal devices is read-only. */
+static void set_subsystem_id(const struct device *dev)
+{
+	if (is_dev_enabled(dev) && dev->subsystem_vendor)
+		pci_write_config32(dev, SUBSYSTEM_ID_W,
+				   dev->subsystem_device << 16 | dev->subsystem_vendor);
 }
 
 static void soc_final(void *chip_info)
 {
+	set_subsystem_id(DEV_PTR(xhci));
 	vermeer_speed_up_chipset_link();
 	vermeer_hide_unused_bridges();
 }
