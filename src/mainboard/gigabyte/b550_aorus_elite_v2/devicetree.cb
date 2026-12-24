@@ -7,6 +7,9 @@ chip soc/amd/vermeer
 	device domain 0 on
 		subsystemid 0x1458 0x5001 inherit
 		device ref iommu on end
+		device ref gpp_bridge_1_1 on end	# M2A_CPU
+		device ref gpp_bridge_1_2 on end	# B550
+		device ref gpp_bridge_3_1 on end	# PCIEX16
 		device ref internal_bridge_8_1 on
 		end
 		# The board has no SATA ports of the CPU.

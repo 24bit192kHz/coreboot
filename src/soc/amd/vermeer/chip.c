@@ -8,6 +8,7 @@
 #include <cpu/amd/mtrr.h>
 #include <device/device.h>
 #include <device/pci.h>
+#include <soc/dxio.h>
 #include <soc/nbio.h>
 #include <soc/pci_windows.h>
 #include <soc/southbridge.h>
@@ -52,6 +53,7 @@ static void soc_init(void *chip_info)
 	data_fabric_print_mmio_conf();
 
 	vermeer_nbio_init();
+	vermeer_train_pcie_links();
 	fch_init(chip_info);
 }
 
