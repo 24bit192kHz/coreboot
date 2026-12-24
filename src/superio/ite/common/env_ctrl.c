@@ -162,6 +162,32 @@ static void enable_tmpin(const u16 base, const u8 tmpin,
 	pnp_write_hwm5_index(base, ITE_EC_CONFIGURATION, reg);
 }
 
+static void set_own_vectors(const u16 base, const u8 fan,
+			    const struct ite_ec_fan_smartconfig *const conf)
+{
+	pnp_unset_and_set_hwm5_index(base, ITE_EC_BANK_SELECT,
+		ITE_EC_BANK_SELECT_MASK, ITE_EC_BANK_SELECT_BANK(2));
+
+	for (u8 i = 0; i < ITE_EC_FAN_OWN_VECTOR_CNT; i++) {
+		const s8 slope = conf->vector[i].slope;
+
+		pnp_write_hwm5_index(base, ITE_EC_FAN_OWN_VEC_START(fan, i),
+			conf->vector[i].tmp_start);
+		pnp_write_hwm5_index(base, ITE_EC_FAN_OWN_VEC_SLOPE(fan, i),
+			ITE_EC_FAN_OWN_VEC_ENABLE | (slope < 0 ? -slope : slope));
+		pnp_write_hwm5_index(base, ITE_EC_FAN_OWN_VEC_TMPIN(fan, i),
+			(conf->tmpin - 1) << 5);
+		pnp_write_hwm5_index(base, ITE_EC_FAN_OWN_VEC_SIGN(fan, i),
+			slope < 0 ? ITE_EC_FAN_OWN_VEC_NEGATIVE : 0);
+	}
+	pnp_write_hwm5_index(base, ITE_EC_FAN_TEMP_LIMIT(fan), conf->tmp_limit);
+
+	pnp_unset_and_set_hwm5_index(base, ITE_EC_BANK_SELECT,
+		ITE_EC_BANK_SELECT_MASK, ITE_EC_BANK_SELECT_BANK(0));
+
+	pnp_write_hwm5_index(base, ITE_EC_FAN_CTL_TARGET_ZONE(fan), 0);
+}
+
 static void fan_smartconfig(const u16 base, const u8 fan,
 			    const enum ite_ec_fan_mode mode,
 			    const struct ite_ec_fan_smartconfig *const conf)
@@ -181,6 +207,9 @@ static void fan_smartconfig(const u16 base, const u8 fan,
 		else
 			pwm_ctrl |= ITE_EC_FAN_CTL_PWM_DUTY(duty);
 	} else {
+		if (CONFIG(SUPERIO_ITE_ENV_CTRL_FAN_OWN_VECTORS))
+			set_own_vectors(base, fan, conf);
+
 		pwm_ctrl = ITE_EC_FAN_CTL_PWM_MODE_AUTOMATIC;
 		pwm_ctrl |= ITE_EC_FAN_CTL_TEMPIN(conf->tmpin);
 
@@ -215,6 +244,10 @@ static void fan_smartconfig(const u16 base, const u8 fan,
 		pnp_write_hwm5_index(base, ITE_EC_FAN_CTL_DELTA_TEMP(fan),
 			delta_temp);
 	}
+
+	/* Without this bit, a fan runs slower the higher its duty cycle is. */
+	if (CONFIG(SUPERIO_ITE_ENV_CTRL_FAN_OWN_VECTORS))
+		pwm_ctrl |= ITE_EC_FAN_CTL_PWM_ACTIVE_HIGH;
 
 	pnp_write_hwm5_index(base, ITE_EC_FAN_CTL_PWM_CONTROL(fan), pwm_ctrl);
 	pnp_write_hwm5_index(base, ITE_EC_FAN_CTL_PWM_START(fan), pwm_start);

@@ -12,6 +12,7 @@
 #endif
 
 #define ITE_EC_FAN_VECTOR_CNT	2 /* A, B */
+#define ITE_EC_FAN_OWN_VECTOR_CNT	3
 
 /* Supported thermal mode on TMPINx */
 enum ite_ec_thermal_mode {
@@ -64,6 +65,16 @@ struct ite_ec_fan_smartconfig {
 	u8 slope;	/* increase duty cycle by `slope`%/°C		*/
 	u8 clsd_loop;	/* tachometer closed-loop mode enable		*/
 	u16 rpm_start;	/* start at this RPM (clsd_loop = 1)		*/
+
+	/*
+	 * Above its start temperature (°C), each vector adds its slope (1/8 PWM step
+	 * per °C) to that of the ones before it.
+	 */
+	struct {
+		u8 tmp_start;
+		s8 slope;
+	} vector[ITE_EC_FAN_OWN_VECTOR_CNT];
+	u8 tmp_limit;	/* 100% duty cycle from here on, 0 for always	*/
 };
 
 struct ite_ec_fan_config {

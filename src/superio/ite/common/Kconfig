@@ -91,6 +91,13 @@ config SUPERIO_ITE_ENV_CTRL_TMPIN_SRC_SEL
 	  to" field of the temperature channel enable register (which is reserved
 	  on these parts). Mutually exclusive with EXT_ANY_TMPIN.
 
+config SUPERIO_ITE_ENV_CTRL_FAN_OWN_VECTORS
+	bool
+	depends on SUPERIO_ITE_ENV_CTRL_BANK_SEL && SUPERIO_ITE_ENV_CTRL_5FANS
+	help
+	  Each fan has three vectors of its own in bank 2, and the polarity of
+	  its output is selected in its control register.
+
 config SUPERIO_ITE_ENV_CTRL_NO_FULLSPEED_SETTING
 	bool
 	help

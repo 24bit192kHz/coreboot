@@ -91,11 +91,14 @@
 #define   ITE_EC_FAN_CTL_ON(x)			(1 << ((x)-1))
 
 #define ITE_EC_FAN_CTL_PWM_CONTROL(x)					\
-	(((x) > 3 && CONFIG(SUPERIO_ITE_ENV_CTRL_5FANS))	\
+	(((x) > 3 && CONFIG(SUPERIO_ITE_ENV_CTRL_FAN_OWN_VECTORS)) \
+						? (0x7f + ((x)-4) * 0x28) \
+	: ((x) > 3 && CONFIG(SUPERIO_ITE_ENV_CTRL_5FANS))	\
 						? (0x1e + ((x)-4))	\
 						: (0x15 + ((x)-1))	\
 	)
 #define   ITE_EC_FAN_PWM_CLSD_LOOP		(1 << 2)
+#define   ITE_EC_FAN_CTL_PWM_ACTIVE_HIGH	(1 << 6)
 
 #if CONFIG(SUPERIO_ITE_ENV_CTRL_5FANS)
 #define   ITE_EC_FAN_CTL_TEMPIN_MASK		(7 << 3)
@@ -212,7 +215,11 @@ static const u8 ITE_EC_TEMP_ADJUST[] = { 0x56, 0x57, 0x59 };
 /* Common for ITE_EC_FAN_CTL_DELTA_TEMP */
 #define   ITE_EC_FAN_CTL_DELTA_TEMP_INTRVL(c)	((c) & 0x1f)
 #define   ITE_EC_FAN_CTL_FULL_AT_THRML_LMT(x)   (((x) & 0x1) << 6)
-#define ITE_EC_FAN_CTL_TARGET_ZONE(x)		(0x66 + ((x)-1) * 8)
+#define ITE_EC_FAN_CTL_TARGET_ZONE(x)					\
+	(((x) == 5 && CONFIG(SUPERIO_ITE_ENV_CTRL_5FANS))	\
+						? (0xa6)		\
+						: (0x66 + ((x)-1) * 8)	\
+	)
 #define   ITE_EC_FAN_CTL_TARGET_ZONE_MASK	0x0f
 
 #define ITE_EC_FAN_VEC_CTL_LIMIT_START(x)	(0x90 + (x) * 4)
@@ -225,6 +232,15 @@ static const u8 ITE_EC_TEMP_ADJUST[] = { 0x56, 0x57, 0x59 };
 #define ITE_EC_FAN_VEC_CTL_DELTA_TEMP_INTRVL(c)	ITE_EC_FAN_CTL_DELTA_TEMP_INTRVL(c)
 #define ITE_EC_FAN_VEC_CTL_DELTA_FANOUT(x)	(((x) & 0x3) << 5)
 #define ITE_EC_FAN_VEC_CTL_RANGE_SLOPESIGN(x)	(((x) & 0x1) << 7)
+
+/* Bank 2 has 16 registers for each fan: three vectors and a limit */
+#define ITE_EC_FAN_OWN_VEC_START(fan, n)	(0x10 * (fan) + 4 * (n))
+#define ITE_EC_FAN_OWN_VEC_SLOPE(fan, n)	(0x10 * (fan) + 4 * (n) + 1)
+#define   ITE_EC_FAN_OWN_VEC_ENABLE		(1 << 7)
+#define ITE_EC_FAN_OWN_VEC_TMPIN(fan, n)	(0x10 * (fan) + 4 * (n) + 2)
+#define ITE_EC_FAN_OWN_VEC_SIGN(fan, n)		(0x10 * (fan) + 4 * (n) + 3)
+#define   ITE_EC_FAN_OWN_VEC_NEGATIVE		(1 << 7)
+#define ITE_EC_FAN_TEMP_LIMIT(fan)		(0x10 * (fan) + 12)
 
 #define ITE_EC_EXTEMP_STATUS			0x88
 #define   ITE_EC_EXTEMP_STATUS_HOST_BUSY	(1 << 0)
