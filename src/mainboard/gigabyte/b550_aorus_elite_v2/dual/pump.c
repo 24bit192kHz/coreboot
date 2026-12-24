@@ -27,6 +27,7 @@
 #define EC_FAN5_TACHO_HIGH	0x83
 
 #define MIN_RPM			500
+#define MAX_RPM			6000	/* The first count after power on can be wrong. */
 
 static unsigned int pump_rpm(void)
 {
@@ -36,9 +37,16 @@ static unsigned int pump_rpm(void)
 	return count && count != 0xffff ? 675000 / count : 0;
 }
 
+static bool pump_turns(void)
+{
+	const unsigned int rpm = pump_rpm();
+
+	return rpm > MIN_RPM && rpm < MAX_RPM;
+}
+
 static void check_pump(void *unused)
 {
-	if (wait_ms(4000, pump_rpm() > MIN_RPM)) {
+	if (wait_ms(4000, pump_turns())) {
 		printk(BIOS_INFO, "Water pump: %u rpm\n", pump_rpm());
 		return;
 	}
@@ -52,7 +60,7 @@ static void check_pump(void *unused)
 	pnp_write_hwm5_index(ITE_EC_BASE, EC_FAN5_PWM, 0);
 	pnp_write_hwm5_index(ITE_EC_BASE, EC_FAN_SEC_CTL, EC_FAN4_FAN5_TACHO);
 	pnp_write_hwm5_index(ITE_EC_BASE, EC_FAN_MAIN_CTL, EC_FAN_MAIN_CTL_DEFAULT);
-	wait_ms(4000, pump_rpm() > MIN_RPM);
+	wait_ms(4000, pump_turns());
 	printk(BIOS_ERR, "Water pump: %u rpm\n", pump_rpm());
 }
 
