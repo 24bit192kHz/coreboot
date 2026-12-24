@@ -14,6 +14,24 @@ struct acpi_pcct {
 
 #define PCCT_FLAG_PLATFORM_IRQ	(1 << 0)
 
+/* Generic Communications Subspace Structure (type 0) */
+#define PCCT_TYPE_GENERIC	0
+
+struct acpi_pcct_generic {
+	u8 type;
+	u8 length;
+	u8 reserved[6];
+	u64 base_address;
+	u64 length_of_range;
+	acpi_addr_t doorbell_register;
+	u64 doorbell_preserve;
+	u64 doorbell_write;
+	u32 nominal_latency;
+	u32 max_periodic_access_rate;
+	u16 min_request_turnaround_time;
+} __packed;
+_Static_assert(sizeof(struct acpi_pcct_generic) == 62, "Wrong PCCT subspace size");
+
 /* HW-Reduced Communications Subspace Structure (type 2) */
 #define PCCT_TYPE_HW_REDUCED_2	2
 
