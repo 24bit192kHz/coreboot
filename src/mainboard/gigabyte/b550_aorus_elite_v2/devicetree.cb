@@ -1,0 +1,19 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+chip soc/amd/vermeer
+
+	register "above_4g_mmio" = "true"
+
+	device domain 0 on
+		subsystemid 0x1458 0x5001 inherit
+		device ref iommu on end
+		device ref internal_bridge_8_1 on
+		end
+		# The board has no SATA ports of the CPU.
+		device ref internal_bridge_8_2 off end
+		device ref internal_bridge_8_3 off end
+
+		device ref lpc_bridge on
+		end
+	end
+end

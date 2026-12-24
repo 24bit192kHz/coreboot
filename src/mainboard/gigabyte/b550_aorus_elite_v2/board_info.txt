@@ -1,0 +1,7 @@
+Category: desktop
+Board URL: https://www.gigabyte.com/Motherboard/B550-AORUS-ELITE-V2-rev-10
+ROM IC: MX25U25643G (1.8 V)
+ROM package: WSON-8
+ROM socketed: no
+Flashrom support: y
+Release year: 2020

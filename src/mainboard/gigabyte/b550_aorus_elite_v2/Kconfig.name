@@ -1,0 +1,4 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+config BOARD_GIGABYTE_B550_AORUS_ELITE_V2
+	bool "B550 AORUS ELITE V2"

@@ -1,0 +1,29 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+if BOARD_GIGABYTE_B550_AORUS_ELITE_V2
+
+config BOARD_SPECIFIC_OPTIONS
+	def_bool y
+	select ACPI_S1_NOT_SUPPORTED
+	select BOARD_ROMSIZE_KB_16384
+	select NO_UART_ON_SUPERIO
+	select PCIEXP_SUPPORT_RESIZABLE_BARS
+	select SOC_AMD_VERMEER
+	select SPI_FLASH_MACRONIX
+
+config MAINBOARD_DIR
+	default "gigabyte/b550_aorus_elite_v2"
+
+config MAINBOARD_PART_NUMBER
+	default "B550 AORUS ELITE V2"
+
+config MAINBOARD_SMBIOS_MANUFACTURER
+	default "Gigabyte Technology Co., Ltd."
+
+config ALWAYS_ALLOW_ABOVE_4G_ALLOCATION
+	default y
+
+config PCIEXP_DEFAULT_MAX_RESIZABLE_BAR_BITS
+	default 36
+
+endif
