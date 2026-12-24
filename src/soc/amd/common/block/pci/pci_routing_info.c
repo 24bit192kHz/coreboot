@@ -15,9 +15,9 @@ enum pcie_swizzle_pin {
 
 static const uint8_t pcie_swizzle_table[][4] = {
 	{PIN_A, PIN_B, PIN_C, PIN_D},
-	{PIN_B, PIN_C, PIN_D, PIN_A},
-	{PIN_C, PIN_D, PIN_A, PIN_B},
 	{PIN_D, PIN_A, PIN_B, PIN_C},
+	{PIN_C, PIN_D, PIN_A, PIN_B},
+	{PIN_B, PIN_C, PIN_D, PIN_A},
 };
 
 const struct pci_routing_info *get_pci_routing_info(unsigned int devfn)
