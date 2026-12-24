@@ -138,4 +138,21 @@ config DRIVERS_I2C_DESIGNWARE_CLOCK_MHZ
 	int
 	default 150
 
+config VERMEER_VENDOR_BIOS
+	string "Vendor BIOS image to take the PSP firmware from"
+	default ""
+	help
+	  Path to the BIOS image that the vendor offers for this very mainboard. The build takes
+	  the PSP firmware, the memory settings (APCB), the microcode and the chipset firmware
+	  out of it. Without it the result has none of them and doesn't boot.
+
+config AMDFW_CONFIG_FILE
+	string
+	default "src/soc/amd/vermeer/fw.cfg" if VERMEER_VENDOR_BIOS != ""
+	default ""
+
+config PSP_SOFTFUSE
+	hex
+	default 0x1
+
 endif # SOC_AMD_VERMEER

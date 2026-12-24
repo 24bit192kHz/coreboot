@@ -29,4 +29,13 @@ config ALWAYS_ALLOW_ABOVE_4G_ALLOCATION
 config PCIEXP_DEFAULT_MAX_RESIZABLE_BAR_BITS
 	default 36
 
+config EFS_SPI_READ_MODE
+	default 5	# Quad IO (1-4-4)
+
+config EFS_SPI_SPEED
+	default 0	# 66.66 MHz
+
+config EFS_SPI_MICRON_FLAG
+	default 2
+
 endif
