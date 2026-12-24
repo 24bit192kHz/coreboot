@@ -138,4 +138,10 @@ int psp_ab_recovery_toggle_bootpartition(void);
  */
 bool read_efs_spi_settings(uint8_t *mode, uint8_t *speed);
 
+/*
+ * Read the firmware of the Promontory chipset, which the EFS points to, into buf. The buffer
+ * must hold 256 KiB. Returns the size of the firmware, 0 if there is none.
+ */
+size_t efs_read_promontory_fw(void *buf);
+
 #endif /* AMD_BLOCK_PSP_H */
