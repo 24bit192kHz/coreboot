@@ -4,10 +4,10 @@
 #include <soc/apob.h>
 #include <tests/test.h>
 
-/* One unrelated 16-byte entry precedes the fabric memory map. */
+/* An unrelated entry without data precedes the fabric memory map. */
 struct test_apob {
 	struct apob_base_header header;
-	uint8_t other[16];
+	uint8_t other[0x30];
 	uint8_t map[0x40 + 2 * 24];
 };
 

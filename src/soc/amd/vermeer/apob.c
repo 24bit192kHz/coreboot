@@ -4,6 +4,8 @@
 #include <soc/apob.h>
 #include <types.h>
 
+#define APOB_MEMORY_GROUP	1
+#define APOB_MEMORY_MODULES	17
 #define APOB_FABRIC_GROUP	9
 #define APOB_SYSTEM_MEMORY_MAP	9
 
@@ -12,6 +14,13 @@ struct apob_entry {
 	uint32_t type;
 	uint32_t instance;
 	uint32_t size;
+	uint8_t hmac[0x20];
+} __packed;
+
+struct memory_modules {
+	struct apob_entry header;
+	uint32_t version;
+	struct apob_memory_module modules[VERMEER_MAX_MODULES];
 } __packed;
 
 struct memory_hole {
@@ -23,15 +32,14 @@ struct memory_hole {
 
 struct system_memory_map {
 	struct apob_entry header;
-	uint8_t reserved[0x20];
 	uint64_t top;
 	uint32_t count;
 	uint32_t padding;
 	struct memory_hole holes[];
 } __packed;
 
-static const struct system_memory_map *find_memory_map(const struct apob_base_header *apob,
-						       size_t capacity)
+static const void *find_entry(const struct apob_base_header *apob, size_t capacity,
+			      uint32_t group, uint32_t type)
 {
 	if (capacity < sizeof(*apob) || apob->signature != APOB_SIGNATURE ||
 	    apob->size > capacity || apob->offset_of_first_entry < sizeof(*apob))
@@ -44,8 +52,8 @@ static const struct system_memory_map *find_memory_map(const struct apob_base_he
 		if (entry->size < sizeof(*entry) || entry->size > apob->size - offset)
 			return NULL;
 
-		if (entry->group == APOB_FABRIC_GROUP && entry->type == APOB_SYSTEM_MEMORY_MAP)
-			return (const struct system_memory_map *)entry;
+		if (entry->group == group && entry->type == type)
+			return entry;
 
 		offset += entry->size;
 	}
@@ -53,12 +61,23 @@ static const struct system_memory_map *find_memory_map(const struct apob_base_he
 	return NULL;
 }
 
+const struct apob_memory_module *vermeer_get_memory_modules(void)
+{
+	const void *apob = (const void *)(uintptr_t)CONFIG_PSP_APOB_DRAM_ADDRESS;
+	const struct memory_modules *modules = find_entry(apob, CONFIG_PSP_APOB_DRAM_SIZE,
+							  APOB_MEMORY_GROUP,
+							  APOB_MEMORY_MODULES);
+
+	return modules && modules->header.size == sizeof(*modules) ? modules->modules : NULL;
+}
+
 /* The PSP and SMU can retain parts of DRAM below TOP_MEM2 after boot. */
 bool vermeer_get_dram_map(struct memranges *ranges, const struct apob_base_header *apob,
 			  size_t capacity, uint64_t tom2)
 {
 	const uint64_t start = 4ULL * GiB;
-	const struct system_memory_map *map = find_memory_map(apob, capacity);
+	const struct system_memory_map *map = find_entry(apob, capacity, APOB_FABRIC_GROUP,
+							 APOB_SYSTEM_MEMORY_MAP);
 
 	if (!map || map->header.size < sizeof(*map) || map->count > VERMEER_MAX_HOLES ||
 	    map->count > (map->header.size - sizeof(*map)) / sizeof(*map->holes))

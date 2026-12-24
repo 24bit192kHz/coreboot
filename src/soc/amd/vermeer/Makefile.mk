@@ -20,6 +20,7 @@ ramstage-y	+= apob.c
 ramstage-y	+= chip.c
 ramstage-y	+= cppc.c
 ramstage-y	+= cpu.c
+ramstage-y	+= dmi.c
 ramstage-y	+= dxio.c
 ramstage-y	+= fch.c
 ramstage-y	+= mca.c
