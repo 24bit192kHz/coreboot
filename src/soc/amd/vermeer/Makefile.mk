@@ -18,6 +18,7 @@ ramstage-y	+= acpi.c
 ramstage-y	+= ap_reset.S
 ramstage-y	+= apob.c
 ramstage-y	+= chip.c
+ramstage-y	+= cppc.c
 ramstage-y	+= cpu.c
 ramstage-y	+= dxio.c
 ramstage-y	+= fch.c

@@ -95,4 +95,5 @@ enum cb_err soc_amd_mp_start_aps(int ap_count)
 void soc_amd_post_mp_init(void)
 {
 	vermeer_start_power_management();
+	vermeer_init_cppc();
 }
