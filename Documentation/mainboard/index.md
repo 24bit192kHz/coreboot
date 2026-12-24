@@ -153,6 +153,7 @@ Laptop 13 Ryzen 7040 Series (Azalea) <framework/azalea/azalea.md>
 
 GA-G41M-ES2L <gigabyte/ga-g41m-es2l.md>
 GA-H61M-S2PV <gigabyte/ga-h61m-s2pv.md>
+B550 AORUS ELITE V2 <gigabyte/b550_aorus_elite_v2.md>
 ```
 
 ## HP
