@@ -18,6 +18,7 @@
 #define  NB_TOP_OF_DRAM2_ENABLE		BIT(0)
 #define NB_UPPER_TOP_OF_DRAM2		IOHC_REG(0x068)
 #define SB_LOCATION			IOHC_REG(0x07c)
+#define NB_PROG_DEVICE_REMAP(port)	IOHC_REG(0x0b8 + (port) * 4)
 #define SMU_BASE_ADDR_LO		IOHC_REG(0x2e8)
 #define IOAPIC_BASE_ADDR_LO		IOHC_REG(0x2f0)
 #define IOHC_BRIDGE_CNTL(bridge)	(0x13e31004 + (bridge) * 0x400)
