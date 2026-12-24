@@ -144,6 +144,7 @@ amd_fw_entry *amd_psp_fw_table = NULL;
 
 amd_fw_entry amd_fw_table[] = {
 	{ .type = AMD_FW_PSP_XHCI },
+	{ .type = AMD_FW_PSP_PROM19 },
 	{ .type = AMD_FW_PSP_IMC },
 	{ .type = AMD_FW_PSP_GEC },
 	{ .type = AMD_FW_PSP_INVALID },
@@ -666,6 +667,9 @@ static void integrate_firmwares(context *ctx,
 				break;
 			case AMD_FW_PSP_XHCI:
 				romsig->xhci_entry = RUN_CURRENT(*ctx);
+				break;
+			case AMD_FW_PSP_PROM19:
+				romsig->promontory19_fw_ptr = RUN_CURRENT(*ctx);
 				break;
 			default:
 				/* Error */

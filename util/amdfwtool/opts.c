@@ -21,6 +21,7 @@ enum {
 	AMDFW_OPT_XHCI = 128,
 	AMDFW_OPT_IMC,
 	AMDFW_OPT_GEC,
+	AMDFW_OPT_PROMONTORY19,
 	AMDFW_OPT_RECOVERY_AB,
 	AMDFW_OPT_RECOVERY_AB_SINGLE_COPY,
 	AMDFW_OPT_NVRAM,
@@ -89,6 +90,7 @@ static struct option long_options[] = {
 	{"xhci",             required_argument, 0, AMDFW_OPT_XHCI },
 	{"imc",              required_argument, 0, AMDFW_OPT_IMC },
 	{"gec",              required_argument, 0, AMDFW_OPT_GEC },
+	{"promontory19",     required_argument, 0, AMDFW_OPT_PROMONTORY19 },
 	/* PSP Directory Table items */
 	{"recovery-ab",            no_argument, 0, AMDFW_OPT_RECOVERY_AB },
 	{"recovery-ab-single-copy", no_argument, 0, AMDFW_OPT_RECOVERY_AB_SINGLE_COPY },
@@ -162,6 +164,7 @@ static void usage(void)
 	printf("--xhci <FILE>                   Add XHCI blob\n");
 	printf("--imc <FILE>                    Add IMC blob\n");
 	printf("--gec <FILE>                    Add GEC blob\n");
+	printf("--promontory19 <FILE>           Add B550/X570 chipset blob\n");
 
 	printf("\nPSP options:\n");
 	printf("--nvram <FILE>                  Add nvram binary\n");
@@ -418,6 +421,10 @@ int amdfwtool_getopt(int argc, char *argv[], amd_cb_config *cb_config)
 			break;
 		case AMDFW_OPT_GEC:
 			register_fw_filename(AMD_FW_PSP_GEC, sub, optarg);
+			sub = instance = 0;
+			break;
+		case AMDFW_OPT_PROMONTORY19:
+			register_fw_filename(AMD_FW_PSP_PROM19, sub, optarg);
 			sub = instance = 0;
 			break;
 		case AMDFW_OPT_RECOVERY_AB:
