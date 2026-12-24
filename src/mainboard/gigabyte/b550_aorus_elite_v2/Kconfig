@@ -38,4 +38,36 @@ config EFS_SPI_SPEED
 config EFS_SPI_MICRON_FLAG
 	default 2
 
+config B550_DUAL
+	bool "Live next to the vendor BIOS and be started by it"
+	help
+	  Build only what goes into the free 960 KiB at the end of the flash. The vendor BIOS
+	  stays bootable. A small switch in its reset path starts this coreboot when Linux has
+	  asked for it through CMOS.
+
+if B550_DUAL
+
+config B550_CPU_TUNING
+	bool "Power limits and Curve Optimizer offsets of the author's 5950X"
+
+config B550_VENDOR_IMAGE
+	string "Vendor BIOS (upper 16 MiB), source of the microcode"
+
+config FMDFILE
+	default "src/mainboard/gigabyte/b550_aorus_elite_v2/dual/dual.fmd"
+
+config CONSOLE_SPI_FLASH_BUFFER_SIZE
+	default 0x80000
+
+config CONSOLE_CBMEM_BUFFER_SIZE
+	default 0x80000
+
+config PRERAM_CBMEM_CONSOLE_SIZE
+	default 0x2000
+
+config SYSTEM_SMBIOS_MANUFACTURER
+	default "Gigabyte Technology Co., Ltd."
+
+endif
+
 endif

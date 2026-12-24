@@ -119,7 +119,13 @@ void amd_load_microcode_from_cbfs(void)
 	equivalent_processor_rev_id = get_equivalent_processor_rev_id();
 	snprintf(name, sizeof(name), CPU_MICROCODE_BLOB_FORMAT, equivalent_processor_rev_id);
 
-	ucode = cbfs_map(name, NULL);
+	/*
+	 * Not from the mapped flash: while another thread writes to the flash log, reading it
+	 * fails and the update raises #GP.
+	 */
+	static uint8_t ram[8 * KiB] __aligned(16);
+
+	ucode = cbfs_load(name, ram, sizeof(ram)) ? (void *)ram : NULL;
 	if (!ucode) {
 		printk(BIOS_WARNING, "%s not found. Skipping updates.\n", name);
 		timestamp_add_now(TS_READ_UCODE_END);

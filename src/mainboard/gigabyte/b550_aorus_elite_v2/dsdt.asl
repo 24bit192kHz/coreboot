@@ -12,4 +12,7 @@ DefinitionBlock (
 {
 	#include <acpi/dsdt_top.asl>
 	#include <soc.asl>
+#if CONFIG(B550_DUAL)
+	#include "dual/gsa1.asl"
+#endif
 }

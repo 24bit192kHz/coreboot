@@ -1,0 +1,11 @@
+# Upper 16 MiB bank of the 32 MiB flash with the stock BIOS in place.
+#
+# Everything below 0xf10000 belongs to Gigabyte. The compressed stock BIOS ends in the 64 KiB
+# erase block at 0xf00000, so rewriting coreboot never erases a byte of it.
+FLASH 16M {
+	STOCK@0x0 0xf10000
+	SWITCH_HEADER@0xf10000 0x1000
+	BIOS_BIN@0xf11000 0x8000
+	FMAP@0xf19000 0x1000
+	COREBOOT(CBFS)@0xf1a000 0xe6000
+}

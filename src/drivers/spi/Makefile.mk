@@ -19,7 +19,9 @@ $(1)-$(CONFIG_COMMON_CBFS_SPI_WRAPPER) += cbfs_spi.c
 $(1)-$(CONFIG_SPI_FLASH) += spi_flash.c
 $(1)-$(CONFIG_SPI_SDCARD) += spi_sdcard.c
 $(1)-$(CONFIG_BOOT_DEVICE_SPI_FLASH_RW_NOMMAP$(2)) += boot_device_rw_nommap.c
+ifneq ($(CONFIG_B550_DUAL),y)
 $(1)-$(CONFIG_CONSOLE_SPI_FLASH) += flashconsole.c
+endif
 $(1)-$(CONFIG_SPI_FLASH_ADESTO) += adesto.c
 $(1)-$(CONFIG_SPI_FLASH_AMIC) += amic.c
 $(1)-$(CONFIG_SPI_FLASH_ATMEL) += atmel.c
