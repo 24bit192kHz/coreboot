@@ -16,6 +16,8 @@ romstage-y	+= romstage.c
 
 ramstage-y	+= apob.c
 ramstage-y	+= chip.c
+ramstage-y	+= cpu.c
+ramstage-y	+= fch.c
 ramstage-y	+= memmap.c
 ramstage-y	+= pci_windows.c
 ramstage-y	+= root_complex.c
