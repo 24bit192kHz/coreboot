@@ -4,3 +4,4 @@ bootblock-y += bootblock.c
 
 ramstage-y += mainboard.c
 ramstage-y += ports.c
+ramstage-y += vrm.c

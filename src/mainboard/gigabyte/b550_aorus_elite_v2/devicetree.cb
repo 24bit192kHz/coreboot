@@ -12,6 +12,8 @@ chip soc/amd/vermeer
 
 	register "usb2_port_count" = "4"
 
+	register "i2c[2].speed" = "I2C_SPEED_STANDARD"	# Voltage controller
+
 	device domain 0 on
 		subsystemid 0x1458 0x5001 inherit
 		device ref iommu on end
