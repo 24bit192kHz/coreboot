@@ -8,6 +8,9 @@
 #define PCIE_CORE_COUNT			2
 #define PCIE_PORTS_PER_CORE		8
 
+/* Fields of PCI_EXP_LNKSTA */
+#define LINK_STATUS_SPEED		0x00f
+
 /* SMN addresses: registers of a port, registers of a core */
 #define PCIE_PORT_REG(core, port)	(0x11440000 + (core) * 0x400000 + (port) * 0x1000)
 #define PCIE_CORE_REG(core)		(0x11480000 + (core) * 0x400000)

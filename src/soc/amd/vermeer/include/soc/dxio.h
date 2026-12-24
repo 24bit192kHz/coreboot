@@ -15,11 +15,14 @@ struct vermeer_pcie_port {
 	uint8_t last_lane;
 	uint8_t devfn;		/* root port */
 	gpio_t reset_gpio;	/* low holds the device in reset */
+	bool chipset;
 };
 
 /* Implemented by the mainboard */
 const struct vermeer_pcie_port *mainboard_get_pcie_ports(size_t *count);
 
 void vermeer_train_pcie_links(void);
+/* The chipset's link starts at Gen1. It can be faster once the chipset has its firmware. */
+void vermeer_speed_up_chipset_link(void);
 
 #endif /* AMD_VERMEER_DXIO_H */

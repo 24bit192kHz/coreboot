@@ -17,6 +17,11 @@
 #include "pcie.h"
 
 #define DXIO_TIMEOUT_MS			10000
+#define LINK_SPEED_TIMEOUT_MS		1000
+#define CHIPSET_LINK_SPEED		3
+
+/* Bus number of the chipset until the PCI enumeration */
+#define EARLY_CHIPSET_BUS		2
 
 /* The DXIO firmware reads and writes this with DMA. */
 static struct dxio_config config;
@@ -107,6 +112,10 @@ static void build_config(const struct vermeer_pcie_port *ports, size_t count)
 				     DXIO_LINK_OFF_UNUSED,
 			.eq_caps = DXIO_EQ_MODE(3) | DXIO_EQ_OVERRIDE,
 		};
+		/* The chipset gets its firmware at Gen1 and is faster afterwards. */
+		if (ports[i].chipset)
+			config.engines[i].link_caps |= DXIO_LINK_EARLY_TRAIN |
+						       DXIO_LINK_MAX_SPEED(1);
 	}
 }
 
@@ -152,6 +161,30 @@ static enum cb_err start_training(void)
 	return dxio_simple_rpc(DXIO_OP_SM_START);
 }
 
+static void set_downstream_bus(struct device *root, uint8_t bus)
+{
+	pci_write_config8(root, PCI_SECONDARY_BUS, bus);
+	pci_write_config8(root, PCI_SUBORDINATE_BUS, bus);
+}
+
+/* The DXIO firmware goes on to access the chipset behind the link that it trained first. */
+static enum cb_err dxio_set_chipset_bus(const struct vermeer_pcie_port *ports)
+{
+	if (dxio_get_config())
+		return CB_ERR;
+
+	for (size_t i = 0; i < config.engine_count; i++) {
+		struct device *root = pcidev_path_on_root(ports[i].devfn);
+
+		if (!ports[i].chipset || !root)
+			continue;
+		set_downstream_bus(root, EARLY_CHIPSET_BUS);
+		config.engines[i].devfn = EARLY_CHIPSET_BUS << 8;
+	}
+
+	return dxio_load_config();
+}
+
 static enum cb_err train_links(const struct vermeer_pcie_port *ports)
 {
 	struct pcie_port assigned[DXIO_MAX_ENGINES];
@@ -192,6 +225,9 @@ static enum cb_err train_links(const struct vermeer_pcie_port *ports)
 			pcie_map_ports(assigned, count);
 		} else if (event == DXIO_EVENT_SM && state == DXIO_SM_CONFIGURED) {
 			pcie_configure_ports(assigned, count);
+		} else if (event == DXIO_EVENT_SM && state == DXIO_SM_EARLY_TRAINED) {
+			if (dxio_set_chipset_bus(ports))
+				return CB_ERR;
 		}
 
 		if (dxio_simple_rpc(DXIO_OP_SM_RESUME))
@@ -227,5 +263,29 @@ void vermeer_train_pcie_links(void)
 		if (!dev)
 			continue;
 		dev->enabled = trained;
+		if (ports[i].chipset)
+			set_downstream_bus(dev, 0);
+	}
+}
+
+void vermeer_speed_up_chipset_link(void)
+{
+	size_t count;
+	const struct vermeer_pcie_port *ports = mainboard_get_pcie_ports(&count);
+
+	for (size_t i = 0; i < MIN(count, config.engine_count); i++) {
+		uint32_t args[SMU_NUM_ARGS] = { 0, DXIO_ENGINE_PCIE, CHIPSET_LINK_SPEED, i };
+		struct device *root = pcidev_path_on_root(ports[i].devfn);
+
+		if (!ports[i].chipset || !is_dev_enabled(root))
+			continue;
+
+		const unsigned int cap = pci_find_capability(root, PCI_CAP_ID_PCIE);
+
+		if (dxio_rpc(DXIO_OP_SET_LINK_SPEED, args) ||
+		    !wait_ms(LINK_SPEED_TIMEOUT_MS,
+			     (pci_read_config16(root, cap + PCI_EXP_LNKSTA) &
+			      LINK_STATUS_SPEED) == CHIPSET_LINK_SPEED))
+			printk(BIOS_ERR, "The chipset's link is still slow\n");
 	}
 }

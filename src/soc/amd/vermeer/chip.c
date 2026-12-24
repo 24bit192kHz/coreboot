@@ -59,6 +59,7 @@ static void soc_init(void *chip_info)
 
 static void soc_final(void *chip_info)
 {
+	vermeer_speed_up_chipset_link();
 	vermeer_hide_unused_bridges();
 }
 

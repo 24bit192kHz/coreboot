@@ -22,6 +22,7 @@ static const struct vermeer_pcie_port ports[] = {
 		.last_lane = 11,
 		.devfn = PCI_DEVFN(1, 2),
 		.reset_gpio = GPIO_140,
+		.chipset = true,
 	},
 };
 
