@@ -19,6 +19,7 @@ Some of the drivers currently available include:
 :maxdepth: 1
 
 ACPI Five-Level Fan Control <acpi_fan_control.md>
+AMD Promontory 19 <promontory19.md>
 CFR <cfr.md>
 CFR use within coreboot <cfr_internal.md>
 Intel DPTF <dptf.md>
