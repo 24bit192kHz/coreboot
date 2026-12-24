@@ -23,6 +23,7 @@ ramstage-y	+= mca.c
 ramstage-y	+= ../cezanne/mca.c
 ramstage-y	+= memmap.c
 ramstage-y	+= mp.c
+ramstage-y	+= nbio.c
 ramstage-y	+= pci_windows.c
 ramstage-y	+= root_complex.c
 

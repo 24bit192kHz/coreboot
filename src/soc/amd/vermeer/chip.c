@@ -6,6 +6,7 @@
 #include <cpu/amd/mtrr.h>
 #include <device/device.h>
 #include <device/pci.h>
+#include <soc/nbio.h>
 #include <soc/pci_windows.h>
 #include <soc/southbridge.h>
 #include <static.h>
@@ -36,10 +37,17 @@ static void soc_init(void *chip_info)
 		printk(BIOS_ERR, "Failed to set up Vermeer PCI windows\n");
 	data_fabric_print_mmio_conf();
 
+	vermeer_nbio_init();
 	fch_init(chip_info);
+}
+
+static void soc_final(void *chip_info)
+{
+	vermeer_hide_unused_bridges();
 }
 
 struct chip_operations soc_amd_vermeer_ops = {
 	.name = "AMD Vermeer SoC",
 	.init = soc_init,
+	.final = soc_final,
 };

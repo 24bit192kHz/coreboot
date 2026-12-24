@@ -30,9 +30,16 @@ chip soc/amd/vermeer
 		device pci 04.1 alias gpp_bridge_4_1 off ops amd_external_pcie_gpp_ops end
 		device pci 05.0 on end # Dummy host bridge, do not disable
 		device pci 07.0 on end # Dummy host bridge, do not disable
-		device pci 07.1 alias internal_bridge_7_1 on ops amd_internal_pcie_gpp_ops end
+		device pci 07.1 alias internal_bridge_7_1 on
+			ops amd_internal_pcie_gpp_ops
+			device pci 00.1 alias ntb off end
+			device pci 00.2 alias ptdma_0 off end
+		end
 		device pci 08.0 on end # Dummy host bridge, do not disable
-		device pci 08.1 alias internal_bridge_8_1 on ops amd_internal_pcie_gpp_ops end
+		device pci 08.1 alias internal_bridge_8_1 on
+			ops amd_internal_pcie_gpp_ops
+			device pci 00.2 alias ptdma_1 off end
+		end
 		device pci 08.2 alias internal_bridge_8_2 on ops amd_internal_pcie_gpp_ops end
 		device pci 08.3 alias internal_bridge_8_3 on ops amd_internal_pcie_gpp_ops end
 
