@@ -246,7 +246,8 @@ void generate_cpu_entries(const struct device *device)
 			acpigen_write_CSD_package(domain.domain, domain.num_processors,
 						  CSD_HW_ALL, 0);
 
-		if (CONFIG(SOC_AMD_COMMON_BLOCK_ACPI_CPPC))
+		if (CONFIG(SOC_AMD_COMMON_BLOCK_ACPI_CPPC) ||
+		    CONFIG(SOC_AMD_COMMON_BLOCK_ACPI_CUSTOM_CPPC))
 			generate_cppc_entries(cpu);
 
 		acpigen_write_processor_device_end();

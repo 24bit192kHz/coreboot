@@ -30,6 +30,13 @@ config SOC_AMD_COMMON_BLOCK_ACPI_DPTC
 	  Selected by mainboards that implement support for ALIB
 	  to enable DPTC.
 
+config SOC_AMD_COMMON_BLOCK_ACPI_CUSTOM_CPPC
+	bool
+	depends on SOC_AMD_COMMON_BLOCK_ACPI_CPU_POWER_STATE
+	help
+	  Selected by SoCs that provide their own generate_cppc_entries(),
+	  because their CPUs don't have the CPPC MSRs.
+
 config SOC_AMD_COMMON_BLOCK_ACPI_CPPC
 	bool
 
