@@ -94,6 +94,7 @@ static void set_subsystem_id(const struct device *dev)
 static void soc_final(void *chip_info)
 {
 	set_subsystem_id(DEV_PTR(xhci));
+	set_subsystem_id(DEV_PTR(hda));
 	vermeer_speed_up_chipset_link();
 	vermeer_hide_unused_bridges();
 }

@@ -24,6 +24,9 @@ chip soc/amd/vermeer
 			device ref xhci on
 				subsystemid 0x1458 0x5007
 			end
+			device ref hda on
+				subsystemid 0x1458 0xa0cf
+			end
 		end
 		# The board has no SATA ports of the CPU.
 		device ref internal_bridge_8_2 off end

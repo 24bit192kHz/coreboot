@@ -40,6 +40,7 @@ chip soc/amd/vermeer
 			ops amd_internal_pcie_gpp_ops
 			device pci 00.2 alias ptdma_1 off end
 			device pci 00.3 alias xhci off ops xhci_pci_ops end
+			device pci 00.4 alias hda off end
 		end
 		device pci 08.2 alias internal_bridge_8_2 on ops amd_internal_pcie_gpp_ops end
 		device pci 08.3 alias internal_bridge_8_3 on ops amd_internal_pcie_gpp_ops end
