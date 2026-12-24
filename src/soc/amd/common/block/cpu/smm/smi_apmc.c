@@ -8,6 +8,7 @@
 #include <arch/io.h>
 #include <cpu/amd/amd64_save_state.h>
 #include <cpu/x86/smm.h>
+#include <delay.h>
 #include <elog.h>
 #include <soc/smi.h>
 #include <smmstore.h>
@@ -18,6 +19,8 @@
 #define SMM_IO_TRAP_PORT_ADDRESS_MASK	0xffff
 #define SMM_IO_TRAP_RW			(1 << 0)
 #define SMM_IO_TRAP_VALID		(1 << 1)
+
+#define APMC_ISSUER_TIMEOUT_US		1000
 
 static inline u16 get_io_address(u32 info)
 {
@@ -32,25 +35,29 @@ static void *find_save_state(int cmd)
 	u32 smm_io_trap;
 	u8 reg_al;
 
-	/* Check all nodes looking for the one that issued the IO */
-	for (core = 0; core < CONFIG_MAX_CPUS; core++) {
-		state = smm_get_save_state(core);
-		if (!state)
-			continue;
-		smm_io_trap = state->smm_io_trap_offset;
-		/* Check for Valid IO Trap Word (bit1==1) */
-		if (!(smm_io_trap & SMM_IO_TRAP_VALID))
-			continue;
-		/* Make sure it was a write (bit0==0) */
-		if (smm_io_trap & SMM_IO_TRAP_RW)
-			continue;
-		/* Check for APMC IO port */
-		if (pm_acpi_smi_cmd_port() != get_io_address(smm_io_trap))
-			continue;
-		/* Check AL against the requested command */
-		reg_al = state->rax;
-		if (reg_al == cmd)
-			return state;
+	/* A broadcast SMI may be handled before the core that issued the IO enters SMM */
+	for (int elapsed = 0; elapsed < APMC_ISSUER_TIMEOUT_US; elapsed++) {
+		/* Check all nodes looking for the one that issued the IO */
+		for (core = 0; core < CONFIG_MAX_CPUS; core++) {
+			state = smm_get_current_save_state(core);
+			if (!state)
+				continue;
+			smm_io_trap = state->smm_io_trap_offset;
+			/* Check for Valid IO Trap Word (bit1==1) */
+			if (!(smm_io_trap & SMM_IO_TRAP_VALID))
+				continue;
+			/* Make sure it was a write (bit0==0) */
+			if (smm_io_trap & SMM_IO_TRAP_RW)
+				continue;
+			/* Check for APMC IO port */
+			if (pm_acpi_smi_cmd_port() != get_io_address(smm_io_trap))
+				continue;
+			/* Check AL against the requested command */
+			reg_al = state->rax;
+			if (reg_al == cmd)
+				return state;
+		}
+		udelay(1);
 	}
 	return NULL;
 }
