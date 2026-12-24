@@ -126,6 +126,8 @@
 			: (_p / 16);	\
 	  })
 
+#define ITE_EC_TEMP_READING(x)			(0x28 + (x))
+
 #define ITE_EC_HIGH_TEMP_LIMIT(x)		(0x40 + ((x-1) * 2))
 #define ITE_EC_LOW_TEMP_LIMIT(x)		(0x41 + ((x-1) * 2))
 
@@ -148,6 +150,7 @@
 #define ITE_EC_TMPIN_SRC_SEL(tmpin)		(0x1d + ((tmpin) - 1) / 2)
 #define   ITE_EC_TMPIN_SRC_SEL_SHIFT(tmpin)	((((tmpin) - 1) % 2) * 4)
 #define   ITE_EC_TMPIN_SRC_SEL_MASK		0xf
+#define   ITE_EC_TMPIN_SRC_SMBUS		0x2
 #define   ITE_EC_TMPIN_SRC_PECI0		0x4	/* PECI client 0x30, domain 0 */
 
 /* Matches length of ITE_EC_TMPIN_CNT */
@@ -260,6 +263,24 @@ static const u8 ITE_EC_TEMP_ADJUST[] = { 0x56, 0x57, 0x59 };
 #define   ITE_EC_EXTEMP_CTRL_CONTENTION		(1 << 2)
 #define   ITE_EC_EXTEMP_CTRL_SST_IDLE_HIGH	(1 << 1)
 #define   ITE_EC_EXTEMP_CTRL_START		(1 << 0)
+
+/* SMBus host */
+#define ITE_EC_SMBUS_STATUS			0x98
+#define   ITE_EC_SMBUS_STATUS_DONE		(1 << 6)
+#define ITE_EC_SMBUS_ADDRESS			0x99
+#define   ITE_EC_SMBUS_READ			(1 << 0)
+#define ITE_EC_SMBUS_COMMAND			0x9c
+#define ITE_EC_SMBUS_DATA			0x9d
+#define ITE_EC_SMBUS_CONTROL			0x9e
+#define   ITE_EC_SMBUS_START			(3 << 0)
+#define   ITE_EC_SMBUS_POLL			(3 << 6)
+#define   ITE_EC_SMBUS_REPORTS_TO(tmpin)	((tmpin) << 4)
+
+/* SB-TSI, the temperature sensor of AMD CPUs */
+#define SBTSI_ADDRESS				(0x4c << 1)
+#define SBTSI_CPU_TEMP				0x01
+#define SBTSI_CONFIG				0x03
+#define   SBTSI_CONFIG_STOP			(1 << 6)
 
 /* Standard PECI GetTemp */
 #define PECI_CLIENT_ADDRESS			0x30

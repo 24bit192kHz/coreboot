@@ -91,6 +91,13 @@ config SUPERIO_ITE_ENV_CTRL_TMPIN_SRC_SEL
 	  to" field of the temperature channel enable register (which is reserved
 	  on these parts). Mutually exclusive with EXT_ANY_TMPIN.
 
+config SUPERIO_ITE_ENV_CTRL_TSI
+	bool
+	depends on SUPERIO_ITE_ENV_CTRL_BANK_SEL
+	help
+	  The chip can read the temperature of an AMD CPU through SB-TSI with
+	  its SMBus host.
+
 config SUPERIO_ITE_ENV_CTRL_FAN_OWN_VECTORS
 	bool
 	depends on SUPERIO_ITE_ENV_CTRL_BANK_SEL && SUPERIO_ITE_ENV_CTRL_5FANS

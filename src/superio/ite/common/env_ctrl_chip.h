@@ -20,6 +20,7 @@ enum ite_ec_thermal_mode {
 	THERMAL_DIODE,
 	THERMAL_RESISTOR,
 	THERMAL_PECI,
+	THERMAL_TSI,	/* AMD CPU */
 };
 
 struct ite_ec_thermal_config {

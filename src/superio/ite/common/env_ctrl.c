@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <superio/hwm5_conf.h>
 #include <option.h>
+#include <timer.h>
+#include <types.h>
 
 #include "env_ctrl.h"
 #include "env_ctrl_chip.h"
@@ -78,6 +80,27 @@ static void set_tmpin_source(const u16 base, const u8 tmpin, const u8 src)
 	pnp_write_hwm5_index(base, ITE_EC_BANK_SELECT, bank);
 }
 
+/* Let the chip read the temperature of an AMD CPU continuously. */
+static void enable_tsi(const u16 base, const u8 tmpin)
+{
+	pnp_write_hwm5_index(base, ITE_EC_INTERFACE_SELECT, ITE_EC_INTERFACE_SMB_ENABLE |
+		ITE_EC_INTERFACE_SEL_DISABLE | ITE_EC_INTERFACE_CLOCK_24MHZ);
+
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_STATUS, ITE_EC_SMBUS_STATUS_DONE);
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_ADDRESS, SBTSI_ADDRESS);
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_COMMAND, SBTSI_CONFIG);
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_DATA, SBTSI_CONFIG_STOP);
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_CONTROL, ITE_EC_SMBUS_START);
+	mdelay(2);
+
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_ADDRESS, SBTSI_ADDRESS | ITE_EC_SMBUS_READ);
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_COMMAND, SBTSI_CPU_TEMP);
+	pnp_write_hwm5_index(base, ITE_EC_SMBUS_CONTROL,
+		ITE_EC_SMBUS_POLL | ITE_EC_SMBUS_REPORTS_TO(tmpin) | ITE_EC_SMBUS_START);
+
+	set_tmpin_source(base, tmpin, ITE_EC_TMPIN_SRC_SMBUS);
+}
+
 /*
  * Set up External Temperature to read via PECI or thermal diode/resistor
  * into TMPINx register
@@ -128,6 +151,14 @@ static void enable_tmpin(const u16 base, const u8 tmpin,
 		}
 		enable_peci(base);
 
+		break;
+	case THERMAL_TSI:
+		if (!CONFIG(SUPERIO_ITE_ENV_CTRL_TSI)) {
+			printk(BIOS_WARNING, "TSI not supported on this Super I/O\n");
+			return;
+		}
+		enable_tsi(base, tmpin);
+		reg &= ~(ITE_EC_ADC_TEMP_DIODE_MODE(tmpin) | ITE_EC_ADC_TEMP_RESISTOR_MODE(tmpin));
 		break;
 	case THERMAL_DIODE:
 		reg |= ITE_EC_ADC_TEMP_DIODE_MODE(tmpin);
@@ -254,6 +285,12 @@ static void fan_smartconfig(const u16 base, const u8 fan,
 	pnp_write_hwm5_index(base, ITE_EC_FAN_CTL_PWM_AUTO(fan), pwm_auto);
 }
 
+/* The first reading takes a moment. Without one, the chip stops a fan in automatic mode. */
+static bool has_temperature(const u16 base, const u8 tmpin)
+{
+	return wait_ms(1000, (s8)pnp_read_hwm5_index(base, ITE_EC_TEMP_READING(tmpin)) > 0);
+}
+
 static void enable_fan(const u16 base, const u8 fan,
 		       const struct ite_ec_fan_config *const conf)
 {
@@ -272,7 +309,13 @@ static void enable_fan(const u16 base, const u8 fan,
 		pnp_write_hwm5_index(base, ITE_EC_ADC_TEMP_EXTRA_CHANNEL_ENABLE, reg);
 	}
 
-	if (conf->mode >= FAN_SMART_SOFTWARE) {
+	if (CONFIG(SUPERIO_ITE_ENV_CTRL_TSI) && conf->mode == FAN_SMART_AUTOMATIC &&
+	    !has_temperature(base, conf->smart.tmpin)) {
+		const struct ite_ec_fan_smartconfig full_speed = { .pwm_start = 100 };
+
+		printk(BIOS_ERR, "Fan %d: no temperature, running at full speed\n", fan);
+		fan_smartconfig(base, fan, FAN_SMART_SOFTWARE, &full_speed);
+	} else if (conf->mode >= FAN_SMART_SOFTWARE) {
 		fan_smartconfig(base, fan, conf->mode, &conf->smart);
 	} else {
 		reg = pnp_read_hwm5_index(base, ITE_EC_FAN_CTL_MODE);
