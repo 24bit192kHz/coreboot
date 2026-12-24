@@ -2,6 +2,14 @@
 
 This section contains documentation about coreboot on specific SuperIOs.
 
+## ITE
+
+```{toctree}
+:maxdepth: 1
+
+IT8688E <ite/it8688e.md>
+```
+
 ## Nuvoton
 
 ```{toctree}
