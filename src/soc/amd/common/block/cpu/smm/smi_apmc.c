@@ -28,7 +28,7 @@ static inline u16 get_io_address(u32 info)
 		SMM_IO_TRAP_PORT_ADDRESS_MASK);
 }
 
-static void *find_save_state(int cmd)
+void *find_save_state(int cmd)
 {
 	unsigned int core;
 	amd64_smm_state_save_area_t *state;
