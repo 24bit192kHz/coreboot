@@ -14,6 +14,7 @@ bootblock-y	+= ../picasso/early_fch.c
 
 romstage-y	+= romstage.c
 
+ramstage-y	+= acpi.c
 ramstage-y	+= ap_reset.S
 ramstage-y	+= apob.c
 ramstage-y	+= chip.c
@@ -33,7 +34,9 @@ smm-y		+= smihandler.c
 smm-$(CONFIG_DEBUG_SMI) += ../picasso/uart.c
 
 CPPFLAGS_common += -I$(src)/soc/amd/vermeer/include
+CPPFLAGS_common += -I$(src)/soc/amd/vermeer/acpi
 # The FCH and the pins are the same as on Picasso.
 CPPFLAGS_common += -I$(src)/soc/amd/picasso/include
+CPPFLAGS_common += -I$(src)/soc/amd/picasso/acpi
 
 endif
