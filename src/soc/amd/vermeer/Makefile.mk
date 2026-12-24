@@ -14,11 +14,13 @@ bootblock-y	+= ../picasso/early_fch.c
 
 romstage-y	+= romstage.c
 
+ramstage-y	+= ap_reset.S
 ramstage-y	+= apob.c
 ramstage-y	+= chip.c
 ramstage-y	+= cpu.c
 ramstage-y	+= fch.c
 ramstage-y	+= memmap.c
+ramstage-y	+= mp.c
 ramstage-y	+= pci_windows.c
 ramstage-y	+= root_complex.c
 
