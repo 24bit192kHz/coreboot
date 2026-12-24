@@ -16,6 +16,16 @@ static const struct soc_amd_gpio gpio_table[] = {
 	PAD_NF(GPIO_115, CLK_REQ1_L, PULL_UP),
 	PAD_GPO(GPIO_136, LOW),			/* PCIEX16 reset */
 	PAD_GPO(GPIO_140, HIGH),		/* B550 reset */
+
+	/*
+	 * One pin for each fan header: PWM while it floats, control by voltage when it is low.
+	 * PWM fans tick at a low voltage.
+	 */
+	PAD_GPI(GPIO_5, PULL_NONE),
+	PAD_GPI(GPIO_21, PULL_NONE),
+	PAD_GPI(GPIO_135, PULL_NONE),
+	PAD_GPI(GPIO_138, PULL_NONE),
+	PAD_GPI(GPIO_141, PULL_NONE),
 };
 
 static const struct fch_irq_routing fch_irq_map[] = {

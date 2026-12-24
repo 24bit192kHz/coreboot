@@ -28,6 +28,80 @@ chip soc/amd/vermeer
 		device ref internal_bridge_8_3 off end
 
 		device ref lpc_bridge on
+			chip superio/ite/it8688e
+				register "ec.vin_mask" = "VIN_ALL"
+				register "TMPIN1.mode" = "THERMAL_RESISTOR"
+				register "TMPIN2.mode" = "THERMAL_RESISTOR"
+				register "TMPIN3.mode" = "THERMAL_TSI"
+
+				# CPU_FAN
+				register "FAN1" = "{
+					.mode = FAN_SMART_AUTOMATIC,
+					.smart = {
+						.tmpin = 3,
+						.tmp_start = 20,
+						.tmp_full = 90,
+						.tmp_limit = 100,
+						.pwm_start = 46,
+						.vector = {{ 30, 0 }, { 73, 106 }, { 77, -55 }},
+					},
+				}"
+				# SYS_FAN1, always at full speed
+				register "FAN2" = "{
+					.mode = FAN_SMART_AUTOMATIC,
+					.smart = { .tmpin = 3, .tmp_full = 1 },
+				}"
+				# SYS_FAN2
+				register "FAN3" = "{
+					.mode = FAN_SMART_AUTOMATIC,
+					.smart = {
+						.tmpin = 3,
+						.tmp_start = 20,
+						.tmp_full = 100,
+						.tmp_limit = 100,
+						.pwm_start = 41,
+						.vector = {{ 30, 0 }, { 66, 18 }, { 95, 109 }},
+					},
+				}"
+				# SYS_FAN3
+				register "FAN4" = "{
+					.mode = FAN_SMART_AUTOMATIC,
+					.smart = {
+						.tmpin = 1,
+						.tmp_start = 20,
+						.tmp_full = 60,
+						.tmp_limit = 100,
+						.pwm_start = 28,
+						.slope = 28,
+						.vector = {{ 30, 0 }, { 40, 0 }, { 50, 36 }},
+					},
+				}"
+				# CPU_OPT, for a water pump: always at full speed
+				register "FAN5" = "{
+					.mode = FAN_SMART_AUTOMATIC,
+					.smart = { .tmpin = 3, .tmp_full = 1 },
+				}"
+
+				device pnp 2e.1 off end	# COM1
+				device pnp 2e.2 off end	# COM2
+				device pnp 2e.4 on	# Environment controller
+					io 0x60 = 0xa40
+					io 0x62 = 0xa30
+					irq 0x70 = 0
+				end
+				device pnp 2e.5 on	# PS/2 keyboard
+					io 0x60 = 0x60
+					io 0x62 = 0x64
+					irq 0x70 = 1
+				end
+				device pnp 2e.6 off end	# PS/2 mouse
+				device pnp 2e.7 on	# GPIO
+					io 0x60 = 0
+					io 0x62 = 0
+					irq 0x2a = 0x80	# Two pins are the SMBus to the CPU.
+				end
+				device pnp 2e.a off end	# Infrared
+			end
 		end
 	end
 end

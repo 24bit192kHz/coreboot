@@ -11,6 +11,7 @@ config BOARD_SPECIFIC_OPTIONS
 	select PCIEXP_SUPPORT_RESIZABLE_BARS
 	select SOC_AMD_VERMEER
 	select SPI_FLASH_MACRONIX
+	select SUPERIO_ITE_IT8688E
 
 config MAINBOARD_DIR
 	default "gigabyte/b550_aorus_elite_v2"
