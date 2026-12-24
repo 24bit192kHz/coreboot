@@ -68,7 +68,8 @@ size_t efs_read_promontory_fw(void *buf)
 	}
 
 	/* This is a physical address or an offset in the flash. */
-	offset = efs->promontory_fw_ptr & (16 * MiB - 1);
+	offset = (CONFIG(DRIVERS_AMD_PROMONTORY19) ? efs->promontory19_fw_ptr :
+		  efs->promontory_fw_ptr) & (16 * MiB - 1);
 	rdev_munmap(boot_dev, efs);
 
 	read_bytes = rdev_readat(boot_dev, file_header, offset, sizeof(file_header));

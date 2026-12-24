@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config DRIVERS_AMD_PROMONTORY19
+	bool
+	help
+	  Load the firmware of the AMD A520 and B550 chipsets. It comes with
+	  the AMD firmware in the flash.
