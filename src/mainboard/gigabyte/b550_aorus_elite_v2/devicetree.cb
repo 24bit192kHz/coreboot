@@ -1,6 +1,12 @@
 ## SPDX-License-Identifier: GPL-2.0-only
 
 chip soc/amd/vermeer
+	register "tdp_w" = "720"
+	register "ppt_w" = "720"
+	register "tdc_a" = "420"
+	register "edc_a" = "480"
+	register "cpu_full_scale_a" = "236"
+	register "soc_full_scale_a" = "89"
 
 	register "above_4g_mmio" = "true"
 

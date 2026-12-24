@@ -10,6 +10,7 @@
 
 /* Fields of PCI_EXP_LNKSTA */
 #define LINK_STATUS_SPEED		0x00f
+#define LINK_STATUS_WIDTH		0x3f0
 
 /* SMN addresses: registers of a port, registers of a core */
 #define PCIE_PORT_REG(core, port)	(0x11440000 + (core) * 0x400000 + (port) * 0x1000)

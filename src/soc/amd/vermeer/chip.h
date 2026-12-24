@@ -14,6 +14,17 @@ struct soc_amd_vermeer_config {
 
 	bool above_4g_mmio;
 
+	/*
+	 * What the board can deliver and cool. The CPU also has its own limits. Full scale is
+	 * the current for which the voltage controller reports its highest value.
+	 */
+	uint16_t tdp_w;
+	uint16_t ppt_w;
+	uint16_t tdc_a;
+	uint16_t edc_a;
+	uint16_t cpu_full_scale_a;
+	uint16_t soc_full_scale_a;
+
 	/* Bit mask of the I2C buses to reset by toggling SCL, see soc/i2c.h */
 	uint8_t i2c_scl_reset;
 	struct dw_i2c_bus_config i2c[I2C_CTRLR_COUNT];

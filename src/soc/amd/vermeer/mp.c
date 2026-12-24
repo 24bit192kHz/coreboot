@@ -9,6 +9,7 @@
 #include <cpu/x86/mtrr.h>
 #include <cpu/x86/smm.h>
 #include <lib.h>
+#include <soc/cpu.h>
 #include <string.h>
 #include <types.h>
 #include "ap_reset.h"
@@ -93,4 +94,5 @@ enum cb_err soc_amd_mp_start_aps(int ap_count)
 
 void soc_amd_post_mp_init(void)
 {
+	vermeer_start_power_management();
 }
