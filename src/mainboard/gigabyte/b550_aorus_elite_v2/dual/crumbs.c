@@ -70,7 +70,8 @@ void count_unlogged_line(void)
 {
 	static uint16_t lines;
 
-	if (ENV_RAMSTAGE)
+	/* From the payload's start on the bytes belong to the UEFI payload. */
+	if (ENV_RAMSTAGE && !(cmos_bank1_read(MILESTONES) & BIT(MS_PAYLOAD_START)))
 		write_unlogged_lines(++lines);
 }
 
