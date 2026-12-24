@@ -22,7 +22,10 @@ ramstage-y	+= memmap.c
 ramstage-y	+= pci_windows.c
 ramstage-y	+= root_complex.c
 
+smm-y		+= ../picasso/gpio.c
 smm-y		+= root_complex.c
+smm-y		+= smihandler.c
+smm-$(CONFIG_DEBUG_SMI) += ../picasso/uart.c
 
 CPPFLAGS_common += -I$(src)/soc/amd/vermeer/include
 # The FCH and the pins are the same as on Picasso.
