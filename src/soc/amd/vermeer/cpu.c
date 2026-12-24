@@ -79,6 +79,7 @@ static void vermeer_cpu_init(struct device *cpu)
 	/* Every thread needs this, and the bootblock only did it for the first one. */
 	enable_pci_mmconf();
 	amd_cpu_init(cpu);
+	vermeer_init_mca();
 
 	/* Threads that share a register set the same bits, so they need no lock. */
 	for (size_t i = 0; i < ARRAY_SIZE(core_settings); i++)

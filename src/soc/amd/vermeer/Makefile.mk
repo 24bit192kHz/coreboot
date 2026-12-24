@@ -19,6 +19,7 @@ ramstage-y	+= apob.c
 ramstage-y	+= chip.c
 ramstage-y	+= cpu.c
 ramstage-y	+= fch.c
+ramstage-y	+= mca.c
 ramstage-y	+= ../cezanne/mca.c
 ramstage-y	+= memmap.c
 ramstage-y	+= mp.c
